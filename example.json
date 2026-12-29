@@ -1,0 +1,11 @@
+{
+  "parts":[
+    {"id":"CONVEYOR","source":"make","cost":10000,"lead":2,"safety":0,"minimum":0,"multiple":1},
+    {"id":"ROLLER","source":"buy","cost":2500,"lead":3,"safety":0,"minimum":0,"multiple":4}
+  ],
+  "bom":[["CONVEYOR","ROLLER",4]],
+  "flows":[
+    {"reference":"SO-101","part":"CONVEYOR","kind":"demand","day":"2026-12-10","qty":5},
+    {"reference":"PO-202","part":"ROLLER","kind":"supply","day":"2026-12-07","qty":3}
+  ]
+}

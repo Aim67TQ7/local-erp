@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ledger · Local ERP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f5;color:#192c30;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}aside{position:fixed;inset:0 auto 0 0;width:222px;background:#132f32;color:white;padding:28px 16px;display:flex;flex-direction:column}strong.logo{font-size:23px;letter-spacing:-.7px;display:flex;gap:11px;align-items:center;padding:0 10px 39px}.mark{display:flex;gap:3px;align-items:end;transform:skew(-12deg)}.mark i{background:#96e4c1;width:6px;height:21px}.mark i:nth-child(2){height:15px}.mark i:last-child{height:25px}aside small{color:#95b6b5;padding:0 12px 12px;text-transform:uppercase;letter-spacing:1.7px;font-size:10px}button,input,select{font:inherit;border-radius:7px;border:1px solid #d6dedd;padding:9px 13px;color:inherit;background:white;min-width:0}button{cursor:pointer;font-weight:550}button:hover{filter:brightness(.96)}button:disabled{opacity:.5;cursor:default}nav button{display:flex;align-items:center;text-align:left;gap:12px;background:none;color:#c3d4d4;border:none;width:100%;padding:12px 11px;margin-bottom:4px;font-weight:450}nav button:hover,nav .active{background:#285053;color:white}nav svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}footer{margin-top:auto;padding:18px 10px 0;border-top:1px solid #345052;color:#c5d9d8;font-size:12px}footer b{color:#8be2bd}main{margin-left:222px;padding:0 4% 55px;max-width:1650px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{padding:23px 0;border-bottom:1px solid #dde3e1;margin-bottom:29px}h1,h2,p{margin:0}h1{font-size:30px;font-weight:630;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.35px}p,.muted{color:#627375;font-size:13px}.primary{background:#116b5b;border-color:#116b5b;color:white}.pill{display:inline-block;background:#e1f3eb;color:#146149;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:550}.warn{background:#fff0d8;color:#90500c}.cards,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:23px 0}.split{grid-template-columns:1.45fr 1fr;align-items:start}.card,section{background:white;border:1px solid #dfe5e3;border-radius:12px;min-width:0;overflow:auto}.card{padding:19px 21px}.card strong{display:block;font-size:27px;letter-spacing:-.8px;margin:5px 0}.card span{font-size:13px;color:#51686a}.pad{padding:19px 21px}section{margin-top:20px}.split section{margin:0}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:13px}th,td{padding:13px 19px;border-top:1px solid #e7ebea}th{font-size:12px;color:#5c6e70;background:#f8faf9;font-weight:550}.num{text-align:right}td button{padding:5px 11px;color:#116b5b}dialog{border:none;border-radius:14px;width:min(610px,95vw);padding:26px;color:inherit}dialog::backdrop{background:#0a222866}form{display:grid;gap:16px}label{display:grid;gap:5px;font-size:13px;font-weight:500}input,select{width:100%}header input{width:auto}.fields{display:grid;gap:12px;grid-template-columns:1fr 1fr}.line{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:7px 0}.line input{padding:8px}input[type=checkbox]{width:16px;accent-color:#116b5b}#notice,.error{color:#9b391f}#notice:not(:empty){padding:14px 0}.check{padding:16px 20px;border-top:1px solid #e7ebea}.link{border:none;color:#116b5b;padding:3px;background:transparent}.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5eeea;margin:12px 0}.bar i{background:#3f9680}.bar i:last-child{background:#df9c4a}.space{margin-top:18px}#toast{position:fixed;bottom:22px;right:25px;background:#133e38;color:white;padding:14px 20px;border-radius:9px}#toast:empty{display:none}@media(max-width:960px){aside{position:static;width:100%;padding:12px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}aside small,footer,strong.logo{display:none}main{margin:0}.split{grid-template-columns:1fr}.cards{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}.card strong{font-size:22px}}
+</style>
+<aside><strong class="logo"><span class="mark"><i></i><i></i><i></i></span>Ledger</strong><small>Finance</small><nav></nav><footer><b>●</b> &nbsp; Local SQLite<br>Single company · USD</footer></aside>
+<main><header><div>Finance &nbsp; / &nbsp; <b id="crumb"></b></div><div class="row"><span id="status"></span><input type="month" aria-label="Reporting month" id="month"></div></header><div id="notice" role="alert"></div><div id="page"></div></main><dialog><form></form></dialog><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const today=new Date().toLocaleDateString('sv-SE'),month=$('#month'),dialog=$('dialog'),form=$('form')
+month.value=today.slice(0,7)
+const names=['Overview','General ledger','Accounts payable','Accounts receivable','Bank reconciliation','Period close']
+const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M4 3h16v18H4z M8 3v18 M12 8h5 M12 12h5','M4 20L19 5 M8 5h11v11','M19 5L4 20 M4 9v11h11','M2 9l10-6 10 6H2 M5 12v6 M12 12v6 M19 12v6 M2 21h20','M5 10h14v11H5z M8 10V7a4 4 0 018 0v3 M12 14v3']
+let s,tab=0,book='Trial balance',timer
+const usd=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),sum=(a,k)=>a.reduce((n,i)=>n+i[k],0)
+const btn=(t,fn,cls='')=>'<button type="button" class="'+cls+'" onclick="'+fn+'">'+t+'</button>'
+const pill=(t,bad=false)=>'<span class="pill '+(bad?'warn':'')+'">'+t+'</span>'
+const card=(title,n,desc)=>'<div class="card"><span>'+title+'</span><strong>'+usd(n)+'</strong><p>'+desc+'</p></div>'
+const row=(a,b)=>'<div class="row">'+a+b+'</div>',head=(a,b='')=>'<div class="pad">'+row('<h2>'+a+'</h2>',b)+'</div>'
+const num=n=>'<td class="num">'+usd(n)+'</td>',td=t=>'<td>'+esc(t)+'</td>'
+function table(headers,rows){return '<table><thead><tr>'+headers.split('|').map(h=>'<th class="'+(h.startsWith('$')?'num':'')+'">'+h.replace(/^\$/,'')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r+'</tr>').join('')+'</tbody></table>'+(rows.length?'':'<p class="pad">No entries for this view.</p>')}
+const date=()=>today.startsWith(month.value)?today:month.value+'-01'
+async function request(path,data){
+ const res=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ const result=await res.json()
+ if(!res.ok)throw Error(result.error)
+ return result
+}
+async function load(){
+ const m=month.value
+ try{let result=await request('/state/'+m+'-01');if(m===month.value){s=result;render()}}
+ catch(e){$('#notice').textContent=e.message;$('#page').innerHTML=''}
+}
+month.onchange=load
+function go(n){tab=n;render()}
+async function save(data){
+ const error=dialog.open?$('.error'):$('#notice')
+ error.textContent=''
+ const submit=form.querySelector('[type=submit]')
+ if(submit)submit.disabled=true
+ try{await request('/action',data);dialog.close();await load();$('#toast').textContent='Saved to local books';clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2800)}
+ catch(e){error.textContent=e.message}
+ finally{if(submit)submit.disabled=false}
+}
+function checks(){
+ return [['Trial balance',s.net===0],['Payables match GL',s.AP===s.openAP],['Receivables match GL',s.AR===s.openAR],['Bank reconciled',s.reconciled&&s.bank===s.cleared],['Prior periods complete',s.closed||!s.gap]]
+}
+function checklist(){return checks().map(([a,b])=>'<div class="check">'+row(a,pill(b?'Passed':'Review',!b))+'</div>').join('')}
+function render(){
+ $('#notice').textContent='';$('#crumb').textContent=names[tab]
+ $('nav').innerHTML=names.map((n,i)=>btn('<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+n,'go('+i+')',tab===i?'active':'')).join('')
+ $('#status').innerHTML=pill(s.closed?'Closed':'Open period',s.closed)
+ const actions=[s.ledger.length?'':btn('Load sample books',"save({op:'sample',day:date()})",'primary'),btn('Add account','account()')+btn('+ Journal entry','journal()','primary'),btn('+ Supplier bill','invoice()','primary'),btn('+ Customer invoice','invoice()','primary'),'','']
+ let html=row('<div><h1>'+names[tab]+'</h1><p>Balances through '+s.end+'</p></div>','<div class="row">'+actions[tab]+'</div>')
+ const open=s.items.filter(i=>i.remaining)
+ if(tab===0){
+ html+='<div class="cards">'+card('Cash balance',s.cash,'Operating account')+card('Accounts receivable',s.openAR,open.filter(i=>i.side==='AR').length+' open invoices')+card('Accounts payable',s.openAP,open.filter(i=>i.side==='AP').length+' open bills')+'</div>'
+ html+='<div class="split"><section>'+head('Open items by due date')+table('Due|Counterparty|Type|$Open',open.slice(0,8).map(i=>td(i.due)+td(i.party)+td(i.side)+num(i.remaining)))+'</section><section>'+head('Close readiness',btn('Review →','go(5)','link'))+checklist()+'</section></div>'
+ html+='<section>'+head('Recent postings',btn('View ledger →',"book='Journal';go(1)",'link'))+ledger(s.ledger.slice(0,8))+'</section>'
+ }else if(tab===1){
+ let a=s.accounts,dr=a.reduce((n,i)=>n+Math.max(i.balance,0),0),cr=dr-s.net
+ let period=s.ledger.filter(i=>i.day.startsWith(month.value))
+ const revenue=-sum(period.filter(i=>i.account.startsWith('4')),'amount')
+ const costs=sum(period.filter(i=>/^[56]/.test(i.account)),'amount')
+ html+='<div class="cards">'+card('Revenue',revenue,'Selected month')+card('Costs and expenses',costs,'Selected month')+card('Net income',revenue-costs,'Selected month')+'</div>'
+ html+='<section>'+head(book,btn(book==='Journal'?'Trial balance':'Journal', "book=book==='Journal'?'Trial balance':'Journal';render()"))+(book==='Journal'?ledger(s.ledger):table('Code|Account|$Debit|$Credit',a.map(i=>td(i.code)+td(i.name)+num(Math.max(0,i.balance))+num(Math.max(0,-i.balance))).concat(['<td colspan="2"><b>Total</b></td>'+num(dr)+num(cr)])))+'</section>'
+ }else if(tab===2||tab===3){
+ let side=tab===2?'AP':'AR',items=s.items.filter(i=>i.side===side),late=items.filter(i=>i.due<s.end)
+ html+='<div class="cards">'+card('Open balance',sum(items,'remaining'),'As of month end')+card('Past due',sum(late,'remaining'),'Due before '+s.end)+card('Settled to date',sum(items,'amount')-sum(items,'remaining'),'Applied payments')+'</div>'
+ const buckets=[0,0,0,0,0]
+ for(const i of items){
+  const days=(Date.parse(s.end)-Date.parse(i.due))/86400000
+  buckets[days<=0?0:Math.min(4,Math.ceil(days/30))]+=i.remaining
+ }
+ html+='<section>'+head('Aging at month end')+table('$Current|$1–30 days|$31–60 days|$61–90 days|$Over 90 days',[buckets.map(num).join('')])+'</section>'
+ html+='<section>'+head(tab===2?'Supplier bills':'Customer invoices')+table('Number|Name|Date|Due|$Original|$Open|Action',items.map(i=>td(i.number)+td(i.party)+td(i.day)+td(i.due)+num(i.amount)+num(i.remaining)+'<td>'+(i.remaining?btn(tab===2?'Pay':'Receive','pay('+s.items.indexOf(i)+')'):pill('Paid'))+'</td>'))+'</section>'
+ }else if(tab===4){html+=bank()}
+ else{
+ html+='<section>'+head('Month-end checks',s.closed?pill('Closed'):'')+checklist()+'<div class="pad">'+row('<p>Closing locks all accounting dates through '+s.end+'.</p>',s.closed?'':checks().every(i=>i[1])?btn('Close period','closePeriod()','primary'):btn('Review bank','go(4)'))+'</div></section><section>'+head('Close history')+table('Through|Closed at (UTC)',s.history.map(i=>td(i.day)+td(i.created)))+'</section>'
+ }
+ $('#page').innerHTML=html
+ if(tab===4&&$('#balance'))difference()
+}
+function ledger(items){return table('Date|Reference|Memo|Account|$Debit|$Credit',items.map(i=>td(i.day)+td(i.ref)+td(i.memo)+td(i.account)+num(Math.max(0,i.amount))+num(Math.max(0,-i.amount))))}
+function bank(){
+ let frozen=s.reconciled||s.later||s.closed
+ if(!frozen&&s.statementGap)return '<section class="pad">Reconcile the next month after '+s.statements[0].day+' first.</section>'
+ return '<div class="cards">'+card('Prior statement',s.prior,'Beginning balance')+card('Book cash',s.cash,'Through '+s.end)+(frozen?card('Statement balance',s.bank,'Last finalized balance'):'<div class="card"><label>Statement ending balance<input type="number" step=".01" id="balance" oninput="difference()" placeholder="0.00"></label></div>')+'</div><section>'+head('Cash activity',frozen?pill(s.reconciled?'Reconciled':'Locked'):btn('Select all','selectAll()'))+table('Cleared|Date|Reference|Memo|$Amount',s.entries.map((i,j)=>'<td>'+(frozen?(i.statement===s.end?'Yes':'Outstanding'):'<input aria-label="Clear '+esc(i.ref)+'" type="checkbox" value="'+j+'" onchange="difference()">')+'</td>'+td(i.day)+td(i.ref)+td(i.memo)+num(i.amount)))+(frozen?'':'<div class="pad">'+row('<b id="diff"></b>','<button id="finish" class="primary" onclick="reconcile()">Finalize statement</button>')+'</div>')+'</section><section>'+head('Statement history')+table('Month end|$Balance',s.statements.map(i=>td(i.day)+num(i.balance)))+'</section>'
+}
+function selectAll(){let a=[...document.querySelectorAll('input[type=checkbox]')],on=a.some(i=>!i.checked);a.forEach(i=>i.checked=on);difference()}
+function selected(){return [...document.querySelectorAll('input:checked')].map(i=>s.entries[i.value])}
+function cents(v){if(!/^-?\d+(\.\d{1,2})?$/.test(v))throw Error('Use dollars and up to two decimals');return Math.round(Number(v)*100)}
+function difference(){
+ let value=$('#balance').value,cleared=s.prior+sum(selected(),'amount')
+ $('#finish').disabled=true
+ $('#diff').textContent='Cleared '+usd(cleared)
+ if(value&&$('#balance').validity.valid){let diff=cents(value)-cleared;$('#diff').textContent+=' · Difference '+usd(diff);$('#finish').disabled=diff!==0}
+}
+function reconcile(){if(confirm('Finalize this statement and lock cash postings through '+s.end+'?'))save({op:'reconcile',day:s.end,balance:cents($('#balance').value),refs:selected().map(i=>i.ref)})}
+function closePeriod(){if(confirm('Permanently close all dates through '+s.end+' in these books?'))save({op:'close',day:s.end})}
+function input(label,name,type='text',value=''){
+ return '<label>'+label+'<input required name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+(type==='number'?'min=".01" step=".01"':'')+'></label>'
+}
+const fields=(a,b)=>'<div class="fields">'+a+b+'</div>'
+const options=fn=>s.accounts.filter(a=>fn(a.code)).map(a=>'<option value="'+esc(a.code)+'">'+esc(a.code+' · '+a.name)+'</option>').join('')
+function modal(title,body,action,submit){
+ form.innerHTML=row('<h2>'+esc(title)+'</h2>',btn('×','dialog.close()'))+body+'<p role="alert" class="error"></p><button type="submit" class="primary">'+action+'</button>'
+ form.onsubmit=e=>{e.preventDefault();try{submit(Object.fromEntries(new FormData(form)))}catch(e){$('.error').textContent=e.message}}
+ dialog.showModal()
+}
+function account(){modal('Add account',input('Account code (1000–6999)','code')+input('Account name','name'),'Add account',v=>save({...v,op:'account'}))}
+function invoice(){
+ const ap=tab===2
+ modal(ap?'New supplier bill':'New customer invoice',fields(input(ap?'Supplier':'Customer','party'),input('Invoice number','number'))+fields(input('Invoice date','day','date',date()),input('Due date','due','date',s.end))+input('Amount (USD)','amount','number')+'<label>'+(ap?'Expense or clearing':'Revenue')+' account<select name="account">'+options(c=>ap?/^[56]/.test(c)||c==='2100':c.startsWith('4'))+'</select></label>','Post '+(ap?'bill':'invoice'),v=>save({...v,reference:(ap?'AP-':'AR-')+crypto.randomUUID().slice(0,12),op:'invoice',side:ap?'AP':'AR',amount:cents(v.amount)}))
+ if(ap)form.elements.account.value='6000'
+}
+function pay(i){
+ const item=s.items[i]
+ modal(item.party+' · '+item.number,'<p>Open balance '+usd(item.remaining)+' · Local ledger entry only</p>'+input('Payment reference','reference')+fields(input('Date','day','date',date()<item.day?item.day:date()),input('Amount (USD)','amount','number',(item.remaining/100).toFixed(2))),tab===2?'Record payment':'Record receipt',v=>save({...v,op:'pay',invoice:item.ref,amount:cents(v.amount)}))
+}
+function addLine(){
+ $('#lines').insertAdjacentHTML('beforeend','<div class="line"><select aria-label="Account">'+options(c=>!['1100','1200','2000'].includes(c))+'</select><input aria-label="Debit" type="number" min="0" step=".01" placeholder="Debit"><input aria-label="Credit" type="number" min="0" step=".01" placeholder="Credit"></div>')
+}
+function journal(){
+ modal('New journal entry',fields(input('Reference','reference'),input('Date','day','date',date()))+input('Memo','memo')+'<div id="lines"></div>'+btn('+ Add line','addLine()'),'Post journal',v=>{
+ let lines=[]
+ for(let line of document.querySelectorAll('.line')){
+ let [a,d,c]=line.children
+ if(!d.value&&!c.value)continue
+ if(+d.value&&+c.value)throw Error('Use either debit or credit on each line')
+ lines.push([a.value,cents(d.value||'0')-cents(c.value||'0')])
+ }
+ save({op:'journal',entry:{...v,lines}})
+ })
+ addLine();addLine();document.querySelectorAll('.line select')[1].value='3000'
+}
+load()
+</script></html>
