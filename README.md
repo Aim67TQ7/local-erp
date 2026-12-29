@@ -1,5 +1,7 @@
 # Local ERP
 
+[![checks](https://github.com/Aim67TQ7/local-erp/actions/workflows/ci.yml/badge.svg)](https://github.com/Aim67TQ7/local-erp/actions/workflows/ci.yml)
+
 A small double-entry accounting and material-planning system in Rust that keeps everything in a single SQLite file. It covers inventory accounting for distribution and manufacturing, balanced manual journals, payables and receivables, period close, and a time-phased material plan. All included data is synthetic.
 
 ## What is worth reading
